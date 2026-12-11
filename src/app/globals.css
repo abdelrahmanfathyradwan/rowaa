@@ -24,6 +24,7 @@
 html {
   min-height: 100%;
   background: var(--bg);
+  overflow-x: clip;
 }
 
 body {
@@ -31,6 +32,7 @@ body {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
   background: radial-gradient(ellipse at 50% -18%, #272118 0%, var(--bg) 52%);
   color: var(--text);
   font-family: var(--font-alexandria), 'Alexandria', sans-serif;
@@ -681,6 +683,8 @@ img {
   color: var(--text);
   font-size: 15px;
   line-height: 1.9;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .product-description__content p,
@@ -1226,11 +1230,13 @@ img {
 
 .search-modal__form {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
 .search-modal__input {
-  flex: 1;
+  flex: 1 1 200px;
+  min-width: 0;
   min-height: 44px;
   padding: 8px 14px;
   border: 1px solid var(--line);
@@ -1528,6 +1534,8 @@ img {
 
 .filter-bar__input,
 .filter-bar__select {
+  width: 100%;
+  min-width: 0;
   min-height: 40px;
   padding: 6px 12px;
   border: 1px solid var(--line-subtle);
@@ -1806,22 +1814,25 @@ img {
 /* PWA Install Banner */
 .pwa-banner {
   position: fixed;
-  bottom: 16px;
-  inset-inline: 16px;
+  bottom: 12px;
+  inset-inline: 12px;
   z-index: 40;
-  max-width: 460px;
+  width: min(460px, calc(100% - 24px));
   margin-inline: auto;
-  padding: 12px 16px;
+  padding: 10px 14px;
   border: 1px solid var(--line);
   background: rgba(14, 14, 14, 0.96);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .pwa-banner__text {
-  font-size: 13px;
+  flex: 1 1 170px;
+  min-width: 0;
+  font-size: 12px;
   color: var(--text);
 }
 
@@ -1829,6 +1840,7 @@ img {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .pwa-banner__btn {
@@ -1844,4 +1856,70 @@ img {
   background: transparent;
   color: var(--muted);
   cursor: pointer;
+}
+
+/* Mobile-First Header & Responsive Refinements */
+@media (max-width: 599px) {
+  .container {
+    width: calc(100% - 24px);
+  }
+
+  .site-header__inner {
+    gap: 8px;
+    min-height: 60px;
+  }
+
+  .site-header__start {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .site-header__actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .brand-mark {
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .brand-logo-img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .brand-mark__en {
+    font-size: 13px;
+    letter-spacing: 0.1em;
+  }
+
+  .brand-mark__sep,
+  .brand-mark__ar {
+    display: none;
+  }
+
+  .mobile-menu-btn,
+  .icon-btn,
+  .lang-btn,
+  .header-cart-btn {
+    min-height: 34px;
+    padding: 5px 8px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .header-cart-btn__badge {
+    min-width: 18px;
+    height: 18px;
+    font-size: 10px;
+  }
+
+  .pagination {
+    justify-content: center;
+  }
+
+  .cart-summary__secondary {
+    grid-template-columns: 1fr;
+  }
 }
