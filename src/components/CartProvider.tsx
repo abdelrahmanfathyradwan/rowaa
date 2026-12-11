@@ -1,0 +1,173 @@
+'use client';
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
+import type { StorefrontCart } from '@/types/wuilt';
+
+type CartApiResponse = {
+  ok: boolean;
+  cart?: StorefrontCart;
+  error?: string;
+};
+
+type CartContextValue = {
+  cart: StorefrontCart | null;
+  isLoading: boolean;
+  isMutating: boolean;
+  error: string | null;
+  isDrawerOpen: boolean;
+  openDrawer: () => void;
+  closeDrawer: () => void;
+  refreshCart: () => Promise<void>;
+  addItem: (variantId: string, quantity: number) => Promise<boolean>;
+  updateQuantity: (variantId: string, quantity: number) => Promise<boolean>;
+  removeItem: (variantId: string) => Promise<boolean>;
+};
+
+const CartContext = createContext<CartContextValue | null>(null);
+
+function getDefaultCartError(kind: 'load' | 'update'): string {
+  const isEn =
+    typeof document !== 'undefined' && document.documentElement.lang === 'en';
+  if (kind === 'load') {
+    return isEn ? 'Could not load your shopping bag.' : 'تعذر تحميل سلة التسوق.';
+  }
+  return isEn ? 'Could not update your shopping bag.' : 'تعذر تحديث سلة التسوق.';
+}
+
+export function CartProvider({ children }: { children: React.ReactNode }) {
+  const [cart, setCart] = useState<StorefrontCart | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isMutating, setIsMutating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  const openDrawer = useCallback(() => setIsDrawerOpen(true), []);
+  const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
+
+  const refreshCart = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/cart', {
+        method: 'GET',
+        cache: 'no-store',
+        credentials: 'same-origin',
+      });
+      const data = (await res.json()) as CartApiResponse;
+      if (!res.ok || !data.ok || !data.cart) {
+        throw new Error(data.error || getDefaultCartError('load'));
+      }
+      setCart(data.cart);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : getDefaultCartError('load'));
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/cart', {
+      method: 'GET',
+      cache: 'no-store',
+      credentials: 'same-origin',
+    })
+      .then(async (res) => {
+        const data = (await res.json()) as CartApiResponse;
+        if (!res.ok || !data.ok || !data.cart) {
+          throw new Error(data.error || getDefaultCartError('load'));
+        }
+        if (active) setCart(data.cart);
+      })
+      .catch((err) => {
+        if (active) {
+          setError(err instanceof Error ? err.message : getDefaultCartError('load'));
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const mutateCart = useCallback(
+    async (method: 'POST' | 'PATCH' | 'DELETE', payload: Record<string, unknown>) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        const res = await fetch('/api/cart', {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify(payload),
+        });
+        const data = (await res.json()) as CartApiResponse;
+        if (!res.ok || !data.ok || !data.cart) {
+          throw new Error(data.error || getDefaultCartError('update'));
+        }
+        setCart(data.cart);
+        return true;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : getDefaultCartError('update'));
+        return false;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    []
+  );
+
+  const addItem = useCallback(
+    (variantId: string, quantity: number) =>
+      mutateCart('POST', { variantId, quantity }),
+    [mutateCart]
+  );
+
+  const updateQuantity = useCallback(
+    (variantId: string, quantity: number) =>
+      mutateCart('PATCH', { variantId, quantity }),
+    [mutateCart]
+  );
+
+  const removeItem = useCallback(
+    (variantId: string) => mutateCart('DELETE', { variantId }),
+    [mutateCart]
+  );
+
+  return (
+    <CartContext.Provider
+      value={{
+        cart,
+        isLoading,
+        isMutating,
+        error,
+        isDrawerOpen,
+        openDrawer,
+        closeDrawer,
+        refreshCart,
+        addItem,
+        updateQuantity,
+        removeItem,
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+}
+
+export function useCart() {
+  const ctx = useContext(CartContext);
+  if (!ctx) {
+    throw new Error('useCart must be used within CartProvider');
+  }
+  return ctx;
+}
