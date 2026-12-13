@@ -510,6 +510,7 @@ img {
 }
 
 .gallery__main {
+  position: relative;
   aspect-ratio: 4 / 5;
   background: var(--surface-light);
   border: 1px solid var(--line-subtle);
@@ -1937,4 +1938,481 @@ img {
   flex: 1 1 140px;
   border-color: var(--gold);
   color: var(--gold);
+}
+
+/* Mobile-First 2-Column Product & Category Grids + Sliders + Animations */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroKenBurns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.home-section,
+.editorial-hero {
+  animation: fadeSlideUp 420ms ease both;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.drawer {
+  animation: drawerSlideIn 220ms ease;
+}
+
+.gallery__main-img {
+  animation: fadeSlideUp 240ms ease;
+}
+
+/* Hero Slider */
+.hero-slider {
+  position: relative;
+}
+
+.hero-slider__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 650ms ease;
+}
+
+.hero-slider__slide--active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hero-slider__slide--active .hero-slider__img {
+  animation: heroKenBurns 6s ease forwards;
+}
+
+.hero-slider__caption {
+  position: absolute;
+  bottom: 14px;
+  inset-inline-start: 14px;
+  padding: 6px 12px;
+  font-size: 12px;
+  background: rgba(14, 14, 14, 0.82);
+  border: 1px solid var(--line);
+  color: var(--text);
+  z-index: 2;
+}
+
+.hero-slider__arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: rgba(14, 14, 14, 0.78);
+  color: var(--gold);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.hero-slider__arrow:hover {
+  background: var(--gold);
+  color: var(--text-dark);
+}
+
+.hero-slider__arrow--prev {
+  inset-inline-start: 10px;
+}
+
+.hero-slider__arrow--next {
+  inset-inline-end: 10px;
+}
+
+.hero-slider__dots {
+  position: absolute;
+  bottom: 14px;
+  inset-inline-end: 14px;
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+}
+
+.hero-slider__dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+  background: rgba(14, 14, 14, 0.7);
+  cursor: pointer;
+  transition: width 200ms ease, background-color 200ms ease;
+}
+
+.hero-slider__dot--active {
+  width: 22px;
+  background: var(--gold);
+}
+
+/* Horizontal Product Carousel */
+.carousel {
+  position: relative;
+}
+
+.carousel__track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+}
+
+.carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel__item {
+  flex: 0 0 64%;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+.carousel__item .product-card {
+  height: 100%;
+}
+
+.carousel__arrow {
+  display: none;
+}
+
+@media (min-width: 600px) {
+  .carousel__item {
+    flex: 0 0 42%;
+  }
+}
+
+@media (min-width: 960px) {
+  .carousel__track {
+    gap: 20px;
+  }
+
+  .carousel__item {
+    flex: 0 0 calc(25% - 15px);
+  }
+
+  .carousel__arrow {
+    position: absolute;
+    top: 40%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    background: rgba(14, 14, 14, 0.88);
+    color: var(--gold);
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  .carousel__arrow:hover {
+    background: var(--gold);
+    color: var(--text-dark);
+  }
+
+  .carousel__arrow--prev {
+    inset-inline-start: -14px;
+  }
+
+  .carousel__arrow--next {
+    inset-inline-end: -14px;
+  }
+}
+
+/* Fix Giant Single-Column Cards on Mobile */
+@media (max-width: 599px) {
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .product-card__media {
+    aspect-ratio: 1 / 1;
+  }
+
+  .product-card__body {
+    padding: 10px 11px;
+    gap: 6px;
+  }
+
+  .product-card__title {
+    font-size: 13px;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .product-card__subtitle {
+    display: none;
+  }
+
+  .product-card__footer {
+    padding-top: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .price-current {
+    font-size: 13px;
+  }
+
+  .product-card__cta {
+    font-size: 11px;
+  }
+
+  .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .category-card {
+    aspect-ratio: 1 / 1;
+  }
+
+  .category-card__title {
+    font-size: 14px;
+  }
+
+  .gallery__main {
+    aspect-ratio: 1 / 1;
+    max-height: 380px;
+  }
+
+  .editorial-hero {
+    padding-block: 24px 36px;
+  }
+
+  .editorial-hero__visual {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Rich Luxury Color Accents & Advanced Motion */
+:root {
+  --amber: #d98a4e;
+  --plum: #8d4a65;
+  --emerald: #4d8f75;
+  --gold-bright: #e7cb8f;
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+@keyframes floatGentle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes ambientShift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Scroll Reveal */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scroll-reveal--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Button Shine Sweep */
+.btn--primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 50%, var(--amber) 100%);
+  background-size: 200% 200%;
+  transition: background-position 320ms ease, transform 180ms ease, box-shadow 220ms ease;
+}
+
+.btn--primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.btn--primary:hover:not(:disabled)::after {
+  animation: shimmerSweep 750ms ease;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background-position: 100% 50%;
+  box-shadow: 0 6px 20px rgba(197, 164, 109, 0.25);
+}
+
+/* Nav Link Underline Sweep */
+.site-nav__link {
+  position: relative;
+  padding-bottom: 3px;
+}
+
+.site-nav__link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--amber), var(--gold-bright));
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 240ms ease;
+}
+
+.site-nav__link:hover::after,
+.site-nav__link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Card Lift & Subtle Color Glow */
+.product-card {
+  transition: border-color 240ms ease, transform 240ms ease, box-shadow 240ms ease;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(197, 164, 109, 0.16);
+}
+
+.category-card {
+  transition: border-color 240ms ease, transform 240ms ease, box-shadow 240ms ease;
+}
+
+.category-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+}
+
+/* Hero & Story Ambient Color Accents */
+.editorial-hero {
+  background: radial-gradient(circle at 18% 20%, rgba(141, 74, 101, 0.14), transparent 46%),
+    radial-gradient(circle at 82% 75%, rgba(217, 138, 78, 0.12), transparent 48%);
+}
+
+.story-band {
+  background: linear-gradient(125deg, #151214 0%, #191612 50%, #121715 100%);
+  background-size: 200% 200%;
+  animation: ambientShift 12s ease infinite;
+}
+
+.story-band__crest {
+  animation: floatGentle 4.5s ease-in-out infinite;
+  box-shadow: 0 10px 28px rgba(197, 164, 109, 0.18);
+}
+
+/* Colorful Promo & Why ROWAA Cards */
+.promo-banner {
+  background: linear-gradient(135deg, rgba(141, 74, 101, 0.22) 0%, rgba(22, 22, 22, 0.96) 55%, rgba(217, 138, 78, 0.16) 100%);
+  border-color: rgba(217, 138, 78, 0.35);
+}
+
+.why-card {
+  position: relative;
+  transition: transform 240ms ease, border-color 240ms ease;
+}
+
+.why-card:hover {
+  transform: translateY(-3px);
+}
+
+.why-card:nth-child(1) {
+  border-top: 2px solid var(--gold);
+}
+
+.why-card:nth-child(2) {
+  border-top: 2px solid var(--plum);
+}
+
+.why-card:nth-child(2) .why-card__title {
+  color: #d98ca8;
+}
+
+.why-card:nth-child(3) {
+  border-top: 2px solid var(--emerald);
+}
+
+.why-card:nth-child(3) .why-card__title {
+  color: #7cc4a8;
+}
+
+.concierge-band {
+  background: linear-gradient(135deg, rgba(77, 143, 117, 0.14) 0%, var(--surface) 60%);
+  border-color: rgba(77, 143, 117, 0.32);
 }

@@ -219,8 +219,8 @@ export function CartView({ mode, locale = 'ar', onContinueShopping }: CartViewPr
 
         <p className="cart-summary__note">
           {isEn
-            ? 'Shipping and taxes are calculated securely at Wuilt checkout.'
-            : 'يتم حساب الشحن والضرائب النهائية داخل صفحة الدفع الآمنة في Wuilt.'}
+            ? 'Shipping and taxes are calculated securely at checkout.'
+            : 'يتم حساب الشحن والضرائب النهائية داخل صفحة الدفع الآمنة.'}
         </p>
 
         <div className="cart-summary__actions">

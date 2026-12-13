@@ -11,7 +11,8 @@ type ProductGalleryProps = {
 
 export function ProductGallery({ title, images }: ProductGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const safeIndex = selectedIndex < images.length ? selectedIndex : 0;
+  const count = images.length;
+  const safeIndex = selectedIndex < count ? selectedIndex : 0;
   const activeImage = images[safeIndex] ?? null;
 
   if (!activeImage) {
@@ -30,17 +31,39 @@ export function ProductGallery({ title, images }: ProductGalleryProps) {
     <div className="gallery">
       <div className="gallery__main">
         <Image
+          key={activeImage.id}
           src={activeImage.src}
           alt={activeImage.altText || title}
           width={activeImage.width || 900}
-          height={activeImage.height || 1125}
+          height={activeImage.height || 900}
           priority
-          sizes="(max-width: 959px) 100vw, 52vw"
+          sizes="(max-width: 959px) 100vw, 50vw"
           className="gallery__main-img"
         />
+
+        {count > 1 ? (
+          <>
+            <button
+              type="button"
+              className="hero-slider__arrow hero-slider__arrow--prev"
+              onClick={() => setSelectedIndex((safeIndex - 1 + count) % count)}
+              aria-label="Previous image"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className="hero-slider__arrow hero-slider__arrow--next"
+              onClick={() => setSelectedIndex((safeIndex + 1) % count)}
+              aria-label="Next image"
+            >
+              ›
+            </button>
+          </>
+        ) : null}
       </div>
 
-      {images.length > 1 ? (
+      {count > 1 ? (
         <div className="gallery__thumbs" role="list" aria-label="صور المنتج">
           {images.map((image, idx) => (
             <button

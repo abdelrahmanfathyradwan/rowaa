@@ -59,8 +59,8 @@ const DICTIONARY = {
           desc: 'تواصل مباشر عبر واتساب لمساعدتك في اختيار العطر المناسب قبل الطلب.',
         },
         {
-          title: 'دفع آمن عبر Wuilt',
-          desc: 'إتمام الطلب والدفع والشحن عبر منظومة Wuilt الرسمية دون خطوات وسيطة.',
+          title: 'دفع آمن وسلس',
+          desc: 'إتمام الطلب والدفع والشحن بسلاسة وأمان عبر صفحة الدفع الرسمية لمتجر رُواء.',
         },
       ],
     },
@@ -97,7 +97,7 @@ const DICTIONARY = {
       error: 'تعذر إتمام البحث حالياً.',
     },
     footer: {
-      tagline: 'واجهة متجر رُواء المستقلة — تجربة عطرية متصلة مباشرة بمحرك Wuilt.',
+      tagline: 'دار عطور عربية معاصرة — تجربة عطرية تُصنع بعناية.',
       shopHeading: 'التسوق',
       policiesHeading: 'المعلومات والسياسات',
       connectHeading: 'تواصل معنا',
@@ -164,8 +164,8 @@ const DICTIONARY = {
           desc: 'Personal WhatsApp assistance to help you choose the right scent before ordering.',
         },
         {
-          title: 'Official Wuilt Checkout',
-          desc: 'Secure checkout, shipping, and payment handled directly through Wuilt.',
+          title: 'Seamless Checkout',
+          desc: 'Secure checkout, shipping, and payment handled directly through ROWAA official checkout.',
         },
       ],
     },
@@ -202,7 +202,7 @@ const DICTIONARY = {
       error: 'Could not complete search right now.',
     },
     footer: {
-      tagline: 'Independent ROWAA storefront powered directly by Wuilt commerce.',
+      tagline: 'An Arabic Fragrance House — Crafted with care.',
       shopHeading: 'Shop',
       policiesHeading: 'Information & Policies',
       connectHeading: 'Connect',

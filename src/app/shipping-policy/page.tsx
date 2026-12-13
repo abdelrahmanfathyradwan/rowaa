@@ -20,8 +20,8 @@ export default async function ShippingPolicyPage() {
       locale={locale}
       titleAr="سياسة الشحن"
       titleEn="Shipping Policy"
-      bodyAr="تخضع تفاصيل الشحن والتوصيل ورسومه للشروط المعتمدة في متجر رُواء الرسمي أثناء إتمام الطلب عبر Wuilt."
-      bodyEn="Shipping timelines, coverage, and fees are governed by ROWAA's official policy during checkout on Wuilt."
+      bodyAr="تخضع تفاصيل الشحن والتوصيل ورسومه للشروط المعتمدة في متجر رُواء الرسمي أثناء إتمام الطلب."
+      bodyEn="Shipping timelines, coverage, and fees are governed by ROWAA's official policy during checkout."
       isDraft={false}
     />
   );

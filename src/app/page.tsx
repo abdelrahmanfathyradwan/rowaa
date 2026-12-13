@@ -1,6 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { HeroSlider, type HeroSlide } from '@/components/HeroSlider';
+import { HorizontalCarousel } from '@/components/HorizontalCarousel';
 import { ProductCard } from '@/components/ProductCard';
+import { ScrollReveal } from '@/components/ScrollReveal';
 import { getDictionary } from '@/lib/i18n';
 import { getServerLocale } from '@/lib/locale-server';
 import {
@@ -38,18 +41,33 @@ export default async function HomePage() {
   // Curated selection: in-stock products with images
   const featuredProducts = catalog.products
     .filter((p) => p.inStock && p.images.length > 0)
-    .slice(0, 4);
+    .slice(0, 8);
 
   // New arrivals: strictly sorted by Wuilt createdAt descending
   const newArrivals = [...catalog.products]
     .filter((p) => Boolean(p.createdAt))
     .sort((a, b) => Date.parse(b.createdAt!) - Date.parse(a.createdAt!))
-    .slice(0, 4);
+    .slice(0, 8);
 
-  const heroImage =
-    activeCollections.find((c) => c.image?.src)?.image ??
-    featuredProducts[0]?.images[0] ??
-    null;
+  const heroSlides: HeroSlide[] = [
+    ...activeCollections
+      .filter((c) => Boolean(c.image?.src))
+      .slice(0, 4)
+      .map((c) => ({
+        id: c.id,
+        src: c.image!.src,
+        alt: c.image!.altText || c.title,
+        label: c.title,
+        href: `/collections/${encodeURIComponent(c.handle)}`,
+      })),
+    ...featuredProducts.slice(0, 2).map((p) => ({
+      id: p.id,
+      src: p.images[0].src,
+      alt: p.images[0].altText || p.title,
+      label: p.title,
+      href: `/products/${encodeURIComponent(p.handle)}`,
+    })),
+  ];
 
   const promoCollection = collections.find(
     (c) => c.handle === 'العروض-والخصومات'
@@ -82,28 +100,14 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="editorial-hero__visual">
-            {heroImage ? (
-              <Image
-                src={heroImage.src}
-                alt={heroImage.altText || 'ROWAA | رُواء'}
-                fill
-                priority
-                sizes="(max-width: 959px) 100vw, 48vw"
-                className="editorial-hero__img"
-              />
-            ) : (
-              <div className="product-card__placeholder" dir="ltr">
-                ROWAA
-              </div>
-            )}
-          </div>
+          <HeroSlider slides={heroSlides} isEn={locale === 'en'} />
         </div>
       </section>
 
       {/* B. Shop by Categories */}
       {activeCollections.length > 0 ? (
-        <section className="home-section container">
+        <ScrollReveal>
+          <section className="home-section container">
           <div className="section-head">
             <div>
               <p className="section-head__eyebrow">{dict.home.categoriesEyebrow}</p>
@@ -146,11 +150,13 @@ export default async function HomePage() {
             ))}
           </div>
         </section>
+        </ScrollReveal>
       ) : null}
 
       {/* C. Featured / Curated Products */}
       {featuredProducts.length > 0 ? (
-        <section className="home-section container">
+        <ScrollReveal delayMs={60}>
+          <section className="home-section container">
           <div className="section-head">
             <div>
               <p className="section-head__eyebrow">{dict.home.featuredEyebrow}</p>
@@ -162,16 +168,20 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="product-grid">
+          <HorizontalCarousel ariaLabel={dict.home.featuredTitle} isEn={locale === 'en'}>
             {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} locale={locale} />
+              <div key={product.id} className="carousel__item">
+                <ProductCard product={product} locale={locale} />
+              </div>
             ))}
-          </div>
+          </HorizontalCarousel>
         </section>
+        </ScrollReveal>
       ) : null}
 
       {/* E. Brand Story */}
-      <section className="story-band">
+      <ScrollReveal>
+        <section className="story-band">
         <div className="container story-band__inner">
           <Image
             src="/images/rowaa-logo.webp"
@@ -190,10 +200,12 @@ export default async function HomePage() {
           <p className="story-band__body">{BRAND_STORY_DRAFT[locale].intro}</p>
         </div>
       </section>
+      </ScrollReveal>
 
       {/* D. New Arrivals */}
       {newArrivals.length > 0 ? (
-        <section className="home-section container">
+        <ScrollReveal delayMs={60}>
+          <section className="home-section container">
           <div className="section-head">
             <div>
               <p className="section-head__eyebrow">{dict.home.newArrivalsEyebrow}</p>
@@ -204,72 +216,81 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="product-grid">
+          <HorizontalCarousel ariaLabel={dict.home.newArrivalsTitle} isEn={locale === 'en'}>
             {newArrivals.map((product) => (
-              <ProductCard key={product.id} product={product} locale={locale} />
+              <div key={product.id} className="carousel__item">
+                <ProductCard product={product} locale={locale} />
+              </div>
             ))}
-          </div>
+          </HorizontalCarousel>
         </section>
+        </ScrollReveal>
       ) : null}
 
       {/* F. Promotional Banner */}
       {PROMO_BANNER_CONFIG.enabled ? (
-        <section className="home-section container">
-          <div className="promo-banner">
-            <div className="promo-banner__copy">
-              <p className="section-head__eyebrow">{dict.home.promoEyebrow}</p>
-              <h2 className="promo-banner__title">{dict.home.promoTitle}</h2>
-              <p className="promo-banner__desc">{dict.home.promoDesc}</p>
+        <ScrollReveal>
+          <section className="home-section container">
+            <div className="promo-banner">
+              <div className="promo-banner__copy">
+                <p className="section-head__eyebrow">{dict.home.promoEyebrow}</p>
+                <h2 className="promo-banner__title">{dict.home.promoTitle}</h2>
+                <p className="promo-banner__desc">{dict.home.promoDesc}</p>
+              </div>
+              <Link href={promoHref} className="btn btn--primary">
+                {dict.home.promoCta}
+              </Link>
             </div>
-            <Link href={promoHref} className="btn btn--primary">
-              {dict.home.promoCta}
-            </Link>
-          </div>
-        </section>
+          </section>
+        </ScrollReveal>
       ) : null}
 
       {/* G. Why ROWAA */}
-      <section className="home-section container">
-        <div className="section-head">
-          <div>
-            <p className="section-head__eyebrow">{dict.home.whyEyebrow}</p>
-            <h2 className="section-head__title">{dict.home.whyTitle}</h2>
+      <ScrollReveal>
+        <section className="home-section container">
+          <div className="section-head">
+            <div>
+              <p className="section-head__eyebrow">{dict.home.whyEyebrow}</p>
+              <h2 className="section-head__title">{dict.home.whyTitle}</h2>
+            </div>
           </div>
-        </div>
 
-        <div className="why-grid">
-          {dict.home.whyItems.map((item) => (
-            <article key={item.title} className="why-card">
-              <h3 className="why-card__title">{item.title}</h3>
-              <p className="why-card__desc">{item.desc}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+          <div className="why-grid">
+            {dict.home.whyItems.map((item) => (
+              <article key={item.title} className="why-card">
+                <h3 className="why-card__title">{item.title}</h3>
+                <p className="why-card__desc">{item.desc}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      </ScrollReveal>
 
       {/* H. Direct Contact / Concierge CTA */}
-      <section className="home-section container">
-        <div className="concierge-band">
-          <div>
-            <p className="section-head__eyebrow">{dict.home.contactEyebrow}</p>
-            <h2 className="concierge-band__title">{dict.home.contactTitle}</h2>
-            <p className="concierge-band__desc">{dict.home.contactDesc}</p>
+      <ScrollReveal>
+        <section className="home-section container">
+          <div className="concierge-band">
+            <div>
+              <p className="section-head__eyebrow">{dict.home.contactEyebrow}</p>
+              <h2 className="concierge-band__title">{dict.home.contactTitle}</h2>
+              <p className="concierge-band__desc">{dict.home.contactDesc}</p>
+            </div>
+            <div className="concierge-band__actions">
+              <a
+                href={STORE_CONTACT.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn--primary"
+              >
+                {dict.home.contactWhatsapp}
+              </a>
+              <Link href="/contact" className="btn">
+                {dict.home.contactPage}
+              </Link>
+            </div>
           </div>
-          <div className="concierge-band__actions">
-            <a
-              href={STORE_CONTACT.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn--primary"
-            >
-              {dict.home.contactWhatsapp}
-            </a>
-            <Link href="/contact" className="btn">
-              {dict.home.contactPage}
-            </Link>
-          </div>
-        </div>
-      </section>
+        </section>
+      </ScrollReveal>
     </main>
   );
 }

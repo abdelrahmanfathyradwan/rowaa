@@ -20,8 +20,8 @@ export default async function PrivacyPolicyPage() {
       locale={locale}
       titleAr="سياسة الخصوصية"
       titleEn="Privacy Policy"
-      bodyAr="نحترم خصوصية بيانات العملاء وتُدار بيانات الجلسة عبر ملفات تعريف ارتباط آمنة على الخادم، بينما تتم معالجة بيانات الدفع والطلبات عبر Wuilt."
-      bodyEn="We respect customer privacy. Shopping session cookies are managed securely on the server, while order and payment details are processed by Wuilt."
+      bodyAr="نحترم خصوصية بيانات العملاء وتُدار بيانات الجلسة عبر ملفات تعريف ارتباط آمنة، مع معالجة بيانات الدفع والطلبات بأعلى معايير الأمان."
+      bodyEn="We respect customer privacy. Shopping session cookies are managed securely while order and payment details are processed safely."
       isDraft={false}
     />
   );
