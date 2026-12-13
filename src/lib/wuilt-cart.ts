@@ -290,6 +290,42 @@ export async function fetchWuiltCart(
   return { cart: normalizeCart(rawCart, locale), sessionId };
 }
 
+function isCartReservedError(error: unknown): boolean {
+  if (!(error instanceof WuiltApiError)) return false;
+  if (error.message.includes('CART_IS_RESERVED')) return true;
+  return Boolean(
+    error.graphqlErrors?.some(
+      (e) => e.message?.includes('CART_IS_RESERVED') || e.code === 'CART_IS_RESERVED'
+    )
+  );
+}
+
+function makeReservedCartError(locale?: 'ar' | 'en'): WuiltApiError {
+  const message =
+    locale === 'en'
+      ? 'This bag is currently reserved for an active checkout. Complete the current order or start a new bag.'
+      : 'هذه السلة محجوزة حالياً لأنك بدأت إتمام الطلب في صفحة الدفع. يمكنك إكمال الطلب الحالي أو بدء سلة جديدة.';
+  return new WuiltApiError(message, 409, [{ message, code: 'CART_IS_RESERVED' }]);
+}
+
+export async function createFreshWuiltCart(locale?: 'ar' | 'en'): Promise<{
+  cart: StorefrontCart;
+  sessionId: string;
+}> {
+  const storeId = getWuiltStoreId();
+  const freshSessionId = createWuiltSessionId();
+  const freshData = await wuiltGraphQL<GetCartResponse>(
+    GET_CART_QUERY,
+    { storeId },
+    { headers: { sessionid: freshSessionId } }
+  );
+  const freshCart = freshData.customerQueries?.cart;
+  if (!freshCart) {
+    throw new WuiltApiError('تعذر تهيئة سلة التسوق.', 502);
+  }
+  return { cart: normalizeCart(freshCart, locale), sessionId: freshSessionId };
+}
+
 export async function addWuiltCartItem(
   sessionId: string,
   variantId: string,
@@ -299,14 +335,20 @@ export async function addWuiltCartItem(
   const validVariantId = validateVariantId(variantId);
   const validQuantity = validateQuantity(quantity, 1, 99);
 
-  const data = await wuiltGraphQL<AddToCartResponse>(
-    ADD_TO_CART_MUTATION,
-    {
-      storeId: getWuiltStoreId(),
-      item: { variantId: validVariantId, quantity: validQuantity },
-    },
-    { headers: { sessionid: sessionId } }
-  );
+  let data: AddToCartResponse;
+  try {
+    data = await wuiltGraphQL<AddToCartResponse>(
+      ADD_TO_CART_MUTATION,
+      {
+        storeId: getWuiltStoreId(),
+        item: { variantId: validVariantId, quantity: validQuantity },
+      },
+      { headers: { sessionid: sessionId } }
+    );
+  } catch (error) {
+    if (isCartReservedError(error)) throw makeReservedCartError(locale);
+    throw error;
+  }
 
   const rawCart = data.customerActions?.cart?.addSimpleItem;
   if (!rawCart) {
@@ -325,14 +367,20 @@ export async function updateWuiltCartItem(
   const validVariantId = validateVariantId(variantId);
   const validQuantity = validateQuantity(quantity, 0, 99);
 
-  const data = await wuiltGraphQL<UpdateCartResponse>(
-    UPDATE_CART_ITEM_MUTATION,
-    {
-      storeId: getWuiltStoreId(),
-      item: { variantId: validVariantId, quantity: validQuantity },
-    },
-    { headers: { sessionid: sessionId } }
-  );
+  let data: UpdateCartResponse;
+  try {
+    data = await wuiltGraphQL<UpdateCartResponse>(
+      UPDATE_CART_ITEM_MUTATION,
+      {
+        storeId: getWuiltStoreId(),
+        item: { variantId: validVariantId, quantity: validQuantity },
+      },
+      { headers: { sessionid: sessionId } }
+    );
+  } catch (error) {
+    if (isCartReservedError(error)) throw makeReservedCartError(locale);
+    throw error;
+  }
 
   const rawCart = data.customerActions?.cart?.updateSimpleItem;
   if (!rawCart) {

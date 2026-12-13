@@ -7,6 +7,7 @@ import { verifySameOriginRequest } from '@/lib/csrf';
 import { LOCALE_COOKIE, normalizeLocale } from '@/lib/i18n';
 import {
   addWuiltCartItem,
+  createFreshWuiltCart,
   fetchWuiltCart,
   updateWuiltCartItem,
 } from '@/lib/wuilt-cart';
@@ -19,7 +20,11 @@ function handleCartError(error: unknown) {
   if (error instanceof WuiltApiError) {
     const status =
       error.statusCode >= 400 && error.statusCode < 600 ? error.statusCode : 502;
-    return NextResponse.json({ ok: false, error: error.message }, { status });
+    const code = error.graphqlErrors?.[0]?.code;
+    return NextResponse.json(
+      { ok: false, error: error.message, ...(code ? { code } : {}) },
+      { status }
+    );
   }
   return NextResponse.json(
     { ok: false, error: 'حدث خطأ غير متوقع أثناء معالجة السلة.' },
@@ -125,12 +130,21 @@ export async function DELETE(request: NextRequest) {
   try {
     const body = (await request.json().catch(() => null)) as {
       variantId?: unknown;
+      reset?: unknown;
     } | null;
+    const locale = normalizeLocale(request.cookies.get(LOCALE_COOKIE)?.value);
+
+    if (body?.reset === true || request.nextUrl.searchParams.get('reset') === '1') {
+      const { cart, sessionId } = await createFreshWuiltCart(locale);
+      const response = NextResponse.json({ ok: true, cart });
+      attachCartSessionCookie(response, sessionId);
+      return response;
+    }
+
     const variantId =
       body?.variantId ?? request.nextUrl.searchParams.get('variantId') ?? '';
 
     const { sessionId, isNew } = resolveCartSession(request);
-    const locale = normalizeLocale(request.cookies.get(LOCALE_COOKIE)?.value);
     const cart = await updateWuiltCartItem(sessionId, String(variantId), 0, locale);
 
     const response = NextResponse.json({ ok: true, cart });

@@ -19,9 +19,11 @@ export function CartView({ mode, locale = 'ar', onContinueShopping }: CartViewPr
     isLoading,
     isMutating,
     error,
+    isReservedError,
     refreshCart,
     updateQuantity,
     removeItem,
+    resetCart,
     closeDrawer,
   } = useCart();
 
@@ -70,9 +72,20 @@ export function CartView({ mode, locale = 'ar', onContinueShopping }: CartViewPr
   return (
     <div className="cart-content">
       {error ? (
-        <p className="cart-alert cart-alert--error" role="alert">
-          {error}
-        </p>
+        <div className="cart-alert cart-alert--error" role="alert">
+          <p style={{ margin: 0 }}>{error}</p>
+          {isReservedError ? (
+            <button
+              type="button"
+              className="btn"
+              style={{ marginTop: 10 }}
+              disabled={isMutating}
+              onClick={() => void resetCart()}
+            >
+              {isEn ? 'Start a New Bag' : 'بدء سلة جديدة'}
+            </button>
+          ) : null}
+        </div>
       ) : null}
 
       {cart.warnings.length > 0 ? (

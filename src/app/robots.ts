@@ -1,13 +1,8 @@
 import type { MetadataRoute } from 'next';
-
-function getSiteOrigin(): string {
-  const domain = process.env.WUILT_STORE_DOMAIN?.trim();
-  if (!domain) return 'http://localhost:3000';
-  return domain.startsWith('http') ? domain.replace(/\/+$/, '') : `https://${domain}`;
-}
+import { getStorefrontOrigin } from '@/lib/site-url';
 
 export default function robots(): MetadataRoute.Robots {
-  const origin = getSiteOrigin();
+  const origin = getStorefrontOrigin();
   return {
     rules: {
       userAgent: '*',

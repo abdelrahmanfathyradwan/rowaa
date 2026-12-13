@@ -6,6 +6,7 @@ import { PwaManager } from '@/components/PwaManager';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { getServerLocale } from '@/lib/locale-server';
+import { getStorefrontOrigin } from '@/lib/site-url';
 import { fetchWuiltCollections } from '@/lib/wuilt-products';
 import './globals.css';
 
@@ -16,10 +17,7 @@ const alexandria = Alexandria({
   display: 'swap',
 });
 
-const storeDomain = process.env.WUILT_STORE_DOMAIN?.trim();
-const metadataBase = storeDomain
-  ? new URL(storeDomain.startsWith('http') ? storeDomain : `https://${storeDomain}`)
-  : undefined;
+const metadataBase = new URL(getStorefrontOrigin());
 
 export const viewport: Viewport = {
   themeColor: '#0e0e0e',

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { getStorefrontOrigin } from '@/lib/site-url';
 import {
   fetchAllCatalogProducts,
   fetchWuiltCollections,
@@ -6,14 +7,8 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-function getSiteOrigin(): string {
-  const domain = process.env.WUILT_STORE_DOMAIN?.trim();
-  if (!domain) return 'http://localhost:3000';
-  return domain.startsWith('http') ? domain.replace(/\/+$/, '') : `https://${domain}`;
-}
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const origin = getSiteOrigin();
+  const origin = getStorefrontOrigin();
   const staticRoutes = [
     '',
     '/products',

@@ -13,6 +13,7 @@ type CartApiResponse = {
   ok: boolean;
   cart?: StorefrontCart;
   error?: string;
+  code?: string;
 };
 
 type CartContextValue = {
@@ -20,6 +21,7 @@ type CartContextValue = {
   isLoading: boolean;
   isMutating: boolean;
   error: string | null;
+  isReservedError: boolean;
   isDrawerOpen: boolean;
   openDrawer: () => void;
   closeDrawer: () => void;
@@ -27,6 +29,7 @@ type CartContextValue = {
   addItem: (variantId: string, quantity: number) => Promise<boolean>;
   updateQuantity: (variantId: string, quantity: number) => Promise<boolean>;
   removeItem: (variantId: string) => Promise<boolean>;
+  resetCart: () => Promise<boolean>;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -45,6 +48,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isMutating, setIsMutating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isReservedError, setIsReservedError] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const openDrawer = useCallback(() => setIsDrawerOpen(true), []);
@@ -53,6 +57,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const refreshCart = useCallback(async () => {
     setIsLoading(true);
     setError(null);
+    setIsReservedError(false);
     try {
       const res = await fetch('/api/cart', {
         method: 'GET',
@@ -103,6 +108,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     async (method: 'POST' | 'PATCH' | 'DELETE', payload: Record<string, unknown>) => {
       setIsMutating(true);
       setError(null);
+      setIsReservedError(false);
       try {
         const res = await fetch('/api/cart', {
           method,
@@ -112,6 +118,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         });
         const data = (await res.json()) as CartApiResponse;
         if (!res.ok || !data.ok || !data.cart) {
+          if (data.code === 'CART_IS_RESERVED' || res.status === 409) {
+            setIsReservedError(true);
+          }
           throw new Error(data.error || getDefaultCartError('update'));
         }
         setCart(data.cart);
@@ -143,6 +152,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [mutateCart]
   );
 
+  const resetCart = useCallback(
+    () => mutateCart('DELETE', { reset: true }),
+    [mutateCart]
+  );
+
   return (
     <CartContext.Provider
       value={{
@@ -150,6 +164,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         isLoading,
         isMutating,
         error,
+        isReservedError,
         isDrawerOpen,
         openDrawer,
         closeDrawer,
@@ -157,6 +172,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         addItem,
         updateQuantity,
         removeItem,
+        resetCart,
       }}
     >
       {children}
