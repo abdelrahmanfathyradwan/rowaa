@@ -1923,3 +1923,18 @@ img {
     grid-template-columns: 1fr;
   }
 }
+
+/* Buy Now & Add to Bag Button Pair */
+.purchase-box__buttons {
+  flex: 1 1 240px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.purchase-box__buy-now {
+  flex: 1 1 140px;
+  border-color: var(--gold);
+  color: var(--gold);
+}

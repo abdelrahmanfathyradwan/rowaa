@@ -135,6 +135,18 @@ const UPDATE_CART_ITEM_MUTATION = /* GraphQL */ `
   }
 `;
 
+const REPLACE_CART_ITEM_MUTATION = /* GraphQL */ `
+  mutation RowaaReplaceCartItem($storeId: ID!, $item: SimpleItemInput!) {
+    customerActions(storeId: $storeId) {
+      cart {
+        replaceCartItemsWithSimpleItem(item: $item) {
+          ${CART_FIELDS}
+        }
+      }
+    }
+  }
+`;
+
 type GetCartResponse = {
   customerQueries?: {
     cart?: WuiltCartNode | null;
@@ -153,6 +165,14 @@ type UpdateCartResponse = {
   customerActions?: {
     cart?: {
       updateSimpleItem?: WuiltCartNode | null;
+    };
+  };
+};
+
+type ReplaceCartResponse = {
+  customerActions?: {
+    cart?: {
+      replaceCartItemsWithSimpleItem?: WuiltCartNode | null;
     };
   };
 };
@@ -388,4 +408,50 @@ export async function updateWuiltCartItem(
   }
 
   return normalizeCart(rawCart, locale);
+}
+
+export async function replaceWuiltCartItem(
+  sessionId: string,
+  variantId: string,
+  quantity: number,
+  locale?: 'ar' | 'en'
+): Promise<{ cart: StorefrontCart; sessionId: string }> {
+  const validVariantId = validateVariantId(variantId);
+  const validQuantity = validateQuantity(quantity, 1, 99);
+  const storeId = getWuiltStoreId();
+
+  let activeSessionId = sessionId;
+  let data: ReplaceCartResponse;
+  try {
+    data = await wuiltGraphQL<ReplaceCartResponse>(
+      REPLACE_CART_ITEM_MUTATION,
+      {
+        storeId,
+        item: { variantId: validVariantId, quantity: validQuantity },
+      },
+      { headers: { sessionid: activeSessionId } }
+    );
+  } catch (error) {
+    if (!isCartReservedError(error)) throw error;
+    // Rotate to a fresh session automatically for Buy Now if previous cart was reserved
+    activeSessionId = createWuiltSessionId();
+    data = await wuiltGraphQL<ReplaceCartResponse>(
+      REPLACE_CART_ITEM_MUTATION,
+      {
+        storeId,
+        item: { variantId: validVariantId, quantity: validQuantity },
+      },
+      { headers: { sessionid: activeSessionId } }
+    );
+  }
+
+  const rawCart = data.customerActions?.cart?.replaceCartItemsWithSimpleItem;
+  if (!rawCart) {
+    throw new WuiltApiError('تعذر تجهيز الطلب المباشر.', 502);
+  }
+
+  return {
+    cart: normalizeCart(rawCart, locale),
+    sessionId: activeSessionId,
+  };
 }

@@ -9,6 +9,7 @@ import {
   addWuiltCartItem,
   createFreshWuiltCart,
   fetchWuiltCart,
+  replaceWuiltCartItem,
   updateWuiltCartItem,
 } from '@/lib/wuilt-cart';
 import { WuiltApiError } from '@/lib/wuilt';
@@ -57,6 +58,7 @@ export async function POST(request: NextRequest) {
     const body = (await request.json().catch(() => null)) as {
       variantId?: unknown;
       quantity?: unknown;
+      replace?: unknown;
     } | null;
 
     if (!body) {
@@ -66,18 +68,34 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { sessionId, isNew } = resolveCartSession(request);
+    const { sessionId: initialSessionId, isNew } = resolveCartSession(request);
     const locale = normalizeLocale(request.cookies.get(LOCALE_COOKIE)?.value);
+    const qty = typeof body.quantity === 'number' ? body.quantity : 1;
+
+    if (body.replace === true) {
+      const { cart, sessionId } = await replaceWuiltCartItem(
+        initialSessionId,
+        String(body.variantId ?? ''),
+        qty,
+        locale
+      );
+      const response = NextResponse.json({ ok: true, cart });
+      if (isNew || sessionId !== initialSessionId) {
+        attachCartSessionCookie(response, sessionId);
+      }
+      return response;
+    }
+
     const cart = await addWuiltCartItem(
-      sessionId,
+      initialSessionId,
       String(body.variantId ?? ''),
-      typeof body.quantity === 'number' ? body.quantity : 1,
+      qty,
       locale
     );
 
     const response = NextResponse.json({ ok: true, cart });
     if (isNew) {
-      attachCartSessionCookie(response, sessionId);
+      attachCartSessionCookie(response, initialSessionId);
     }
     return response;
   } catch (error) {

@@ -27,6 +27,7 @@ type CartContextValue = {
   closeDrawer: () => void;
   refreshCart: () => Promise<void>;
   addItem: (variantId: string, quantity: number) => Promise<boolean>;
+  buyNow: (variantId: string, quantity: number) => Promise<string | null>;
   updateQuantity: (variantId: string, quantity: number) => Promise<boolean>;
   removeItem: (variantId: string) => Promise<boolean>;
   resetCart: () => Promise<boolean>;
@@ -124,10 +125,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           throw new Error(data.error || getDefaultCartError('update'));
         }
         setCart(data.cart);
-        return true;
+        return data.cart;
       } catch (err) {
         setError(err instanceof Error ? err.message : getDefaultCartError('update'));
-        return false;
+        return null;
       } finally {
         setIsMutating(false);
       }
@@ -136,24 +137,37 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addItem = useCallback(
-    (variantId: string, quantity: number) =>
-      mutateCart('POST', { variantId, quantity }),
+    async (variantId: string, quantity: number) =>
+      Boolean(await mutateCart('POST', { variantId, quantity })),
+    [mutateCart]
+  );
+
+  const buyNow = useCallback(
+    async (variantId: string, quantity: number) => {
+      const updated = await mutateCart('POST', {
+        variantId,
+        quantity,
+        replace: true,
+      });
+      return updated?.checkoutUrl ?? null;
+    },
     [mutateCart]
   );
 
   const updateQuantity = useCallback(
-    (variantId: string, quantity: number) =>
-      mutateCart('PATCH', { variantId, quantity }),
+    async (variantId: string, quantity: number) =>
+      Boolean(await mutateCart('PATCH', { variantId, quantity })),
     [mutateCart]
   );
 
   const removeItem = useCallback(
-    (variantId: string) => mutateCart('DELETE', { variantId }),
+    async (variantId: string) =>
+      Boolean(await mutateCart('DELETE', { variantId })),
     [mutateCart]
   );
 
   const resetCart = useCallback(
-    () => mutateCart('DELETE', { reset: true }),
+    async () => Boolean(await mutateCart('DELETE', { reset: true })),
     [mutateCart]
   );
 
@@ -170,6 +184,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         closeDrawer,
         refreshCart,
         addItem,
+        buyNow,
         updateQuantity,
         removeItem,
         resetCart,

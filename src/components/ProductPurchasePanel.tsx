@@ -19,7 +19,7 @@ export function ProductPurchasePanel({
   options,
   locale = 'ar',
 }: ProductPurchasePanelProps) {
-  const { addItem, isMutating, error, openDrawer } = useCart();
+  const { addItem, buyNow, isMutating, error, openDrawer } = useCart();
   const isEn = locale === 'en';
 
   const defaultIndex = Math.max(
@@ -29,6 +29,7 @@ export function ProductPurchasePanel({
   const [selectedIndex, setSelectedIndex] = useState(defaultIndex);
   const [quantity, setQuantity] = useState(1);
   const [addedSuccess, setAddedSuccess] = useState(false);
+  const [buyingNow, setBuyingNow] = useState(false);
 
   const selectedVariant = variants[selectedIndex] ?? variants[0] ?? null;
   const price = selectedVariant?.price ?? null;
@@ -49,6 +50,17 @@ export function ProductPurchasePanel({
     if (ok) {
       setAddedSuccess(true);
     }
+  }
+
+  async function handleBuyNow() {
+    if (!selectedVariant || !inStock || !price) return;
+    setBuyingNow(true);
+    const checkoutUrl = await buyNow(selectedVariant.id, quantity);
+    if (checkoutUrl) {
+      window.location.href = checkoutUrl;
+      return;
+    }
+    setBuyingNow(false);
   }
 
   return (
@@ -136,24 +148,43 @@ export function ProductPurchasePanel({
             </button>
           </div>
 
-          <button
-            type="button"
-            className="btn btn--primary purchase-box__submit"
-            disabled={!inStock || !price || !selectedVariant || isMutating}
-            onClick={() => void handleAddToCart()}
-          >
-            {isMutating
-              ? isEn
-                ? 'Adding...'
-                : 'جاري الإضافة...'
-              : inStock
-              ? isEn
-                ? 'Add to Bag'
-                : 'إضافة إلى السلة'
-              : isEn
-              ? 'Out of stock'
-              : 'غير متوفر حالياً'}
-          </button>
+          <div className="purchase-box__buttons">
+            <button
+              type="button"
+              className="btn btn--primary purchase-box__submit"
+              disabled={!inStock || !price || !selectedVariant || isMutating || buyingNow}
+              onClick={() => void handleAddToCart()}
+            >
+              {isMutating && !buyingNow
+                ? isEn
+                  ? 'Adding...'
+                  : 'جاري الإضافة...'
+                : inStock
+                ? isEn
+                  ? 'Add to Bag'
+                  : 'إضافة إلى السلة'
+                : isEn
+                ? 'Out of stock'
+                : 'غير متوفر حالياً'}
+            </button>
+
+            {inStock && price && selectedVariant ? (
+              <button
+                type="button"
+                className="btn purchase-box__buy-now"
+                disabled={isMutating || buyingNow}
+                onClick={() => void handleBuyNow()}
+              >
+                {buyingNow
+                  ? isEn
+                    ? 'Redirecting...'
+                    : 'جاري التحويل...'
+                  : isEn
+                  ? 'Buy Now'
+                  : 'اشتري الآن'}
+              </button>
+            ) : null}
+          </div>
         </div>
 
         {error ? (
