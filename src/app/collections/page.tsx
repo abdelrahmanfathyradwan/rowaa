@@ -58,7 +58,7 @@ export default async function CollectionsPage() {
                     src={col.image.src}
                     alt={col.image.altText || col.title}
                     fill
-                    sizes="(max-width: 599px) 100vw, (max-width: 959px) 50vw, 33vw"
+                    sizes="(max-width: 599px) 50vw, 33vw"
                     className="category-card__img"
                   />
                 ) : (
@@ -67,7 +67,7 @@ export default async function CollectionsPage() {
                   </div>
                 )}
               </div>
-              <div className="category-card__overlay">
+              <div className="category-card__meta">
                 <h2 className="category-card__title">{col.title}</h2>
                 <span className="category-card__count">
                   {col.productsCount} {dict.catalog.productsCountSuffix}

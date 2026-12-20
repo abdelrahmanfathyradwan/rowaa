@@ -1,9 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { GeometricStar } from '@/components/GeometricStar';
 import { HeroSlider, type HeroSlide } from '@/components/HeroSlider';
 import { HorizontalCarousel } from '@/components/HorizontalCarousel';
 import { ProductCard } from '@/components/ProductCard';
-import { ScrollReveal } from '@/components/ScrollReveal';
 import { getDictionary } from '@/lib/i18n';
 import { getServerLocale } from '@/lib/locale-server';
 import {
@@ -38,12 +38,10 @@ export default async function HomePage() {
   const dict = getDictionary(locale);
   const activeCollections = collections.filter((c) => c.productsCount > 0);
 
-  // Curated selection: in-stock products with images
   const featuredProducts = catalog.products
     .filter((p) => p.inStock && p.images.length > 0)
     .slice(0, 8);
 
-  // New arrivals: strictly sorted by Wuilt createdAt descending
   const newArrivals = [...catalog.products]
     .filter((p) => Boolean(p.createdAt))
     .sort((a, b) => Date.parse(b.createdAt!) - Date.parse(a.createdAt!))
@@ -79,17 +77,18 @@ export default async function HomePage() {
 
   return (
     <main>
-      {/* A. Luxury Hero Section */}
+      {/* A. Hero Section with Mihrab Arch & Subtle 8-Pointed Star */}
       <section className="editorial-hero">
+        <GeometricStar className="geo-star geo-star--hero" />
         <div className="container editorial-hero__grid">
           <div className="editorial-hero__copy">
             <p className="editorial-hero__eyebrow">{dict.home.eyebrow}</p>
-            <h1 className="editorial-hero__title">{dict.home.heroTitle}</h1>
-            <p className="editorial-hero__lead">
-              {locale === 'ar' && storeInfo.description
-                ? storeInfo.description
-                : BRAND_STORY_DRAFT[locale].intro}
-            </p>
+            <h1 className="editorial-hero__title">
+              {dict.home.heroTitleLine1}
+              <br />
+              {dict.home.heroTitleLine2}
+            </h1>
+            <p className="editorial-hero__lead">{dict.home.heroSubtitle}</p>
             <div className="editorial-hero__actions">
               <Link href="/products" className="btn btn--primary">
                 {dict.home.heroCtaPrimary}
@@ -104,10 +103,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* B. Shop by Categories */}
+      {/* B. Shop by Categories (Arched Tiles + Name Below Image) */}
       {activeCollections.length > 0 ? (
-        <ScrollReveal>
-          <section className="home-section container">
+        <section className="home-section container">
           <div className="section-head">
             <div>
               <p className="section-head__eyebrow">{dict.home.categoriesEyebrow}</p>
@@ -131,7 +129,7 @@ export default async function HomePage() {
                       src={col.image.src}
                       alt={col.image.altText || col.title}
                       fill
-                      sizes="(max-width: 599px) 100vw, (max-width: 959px) 50vw, 33vw"
+                      sizes="(max-width: 599px) 50vw, 33vw"
                       className="category-card__img"
                     />
                   ) : (
@@ -140,7 +138,7 @@ export default async function HomePage() {
                     </div>
                   )}
                 </div>
-                <div className="category-card__overlay">
+                <div className="category-card__meta">
                   <h3 className="category-card__title">{col.title}</h3>
                   <span className="category-card__count">
                     {col.productsCount} {dict.catalog.productsCountSuffix}
@@ -150,13 +148,11 @@ export default async function HomePage() {
             ))}
           </div>
         </section>
-        </ScrollReveal>
       ) : null}
 
-      {/* C. Featured / Curated Products */}
+      {/* C. Featured Products */}
       {featuredProducts.length > 0 ? (
-        <ScrollReveal delayMs={60}>
-          <section className="home-section container">
+        <section className="home-section container">
           <div className="section-head">
             <div>
               <p className="section-head__eyebrow">{dict.home.featuredEyebrow}</p>
@@ -176,18 +172,16 @@ export default async function HomePage() {
             ))}
           </HorizontalCarousel>
         </section>
-        </ScrollReveal>
       ) : null}
 
-      {/* E. Brand Story */}
-      <ScrollReveal>
-        <section className="story-band">
+      {/* D. Brand Story */}
+      <section className="story-band">
         <div className="container story-band__inner">
           <Image
             src="/images/rowaa-logo.webp"
             alt="ROWAA | رُواء"
-            width={92}
-            height={92}
+            width={84}
+            height={84}
             className="story-band__crest"
           />
           <p className="section-head__eyebrow">{dict.home.storyEyebrow}</p>
@@ -197,15 +191,22 @@ export default async function HomePage() {
               ? storeInfo.description
               : BRAND_STORY_DRAFT[locale].intro}
           </p>
-          <p className="story-band__body">{BRAND_STORY_DRAFT[locale].intro}</p>
+          <p className="story-band__body">
+            {locale === 'ar'
+              ? 'فَيا مَن يَبْتَغي عِطْرًا فَرِيدًا .. تَمَهَّلْ، قَد وَصَلتَ إِلى «رُواءِ»'
+              : BRAND_STORY_DRAFT[locale].intro}
+          </p>
+          <div style={{ marginTop: 20 }}>
+            <Link href="/about" className="section-head__link">
+              {locale === 'ar' ? 'اقرأ قصيدة رُواء كاملة' : 'About ROWAA'}
+            </Link>
+          </div>
         </div>
       </section>
-      </ScrollReveal>
 
-      {/* D. New Arrivals */}
+      {/* E. New Arrivals */}
       {newArrivals.length > 0 ? (
-        <ScrollReveal delayMs={60}>
-          <section className="home-section container">
+        <section className="home-section container">
           <div className="section-head">
             <div>
               <p className="section-head__eyebrow">{dict.home.newArrivalsEyebrow}</p>
@@ -224,73 +225,66 @@ export default async function HomePage() {
             ))}
           </HorizontalCarousel>
         </section>
-        </ScrollReveal>
       ) : null}
 
-      {/* F. Promotional Banner */}
-      {PROMO_BANNER_CONFIG.enabled ? (
-        <ScrollReveal>
-          <section className="home-section container">
-            <div className="promo-banner">
-              <div className="promo-banner__copy">
-                <p className="section-head__eyebrow">{dict.home.promoEyebrow}</p>
-                <h2 className="promo-banner__title">{dict.home.promoTitle}</h2>
-                <p className="promo-banner__desc">{dict.home.promoDesc}</p>
-              </div>
-              <Link href={promoHref} className="btn btn--primary">
-                {dict.home.promoCta}
-              </Link>
-            </div>
-          </section>
-        </ScrollReveal>
-      ) : null}
-
-      {/* G. Why ROWAA */}
-      <ScrollReveal>
-        <section className="home-section container">
-          <div className="section-head">
-            <div>
-              <p className="section-head__eyebrow">{dict.home.whyEyebrow}</p>
-              <h2 className="section-head__title">{dict.home.whyTitle}</h2>
-            </div>
+      {/* F. Why ROWAA */}
+      <section className="home-section container">
+        <div className="section-head">
+          <div>
+            <p className="section-head__eyebrow">{dict.home.whyEyebrow}</p>
+            <h2 className="section-head__title">{dict.home.whyTitle}</h2>
           </div>
+        </div>
 
-          <div className="why-grid">
-            {dict.home.whyItems.map((item) => (
-              <article key={item.title} className="why-card">
-                <h3 className="why-card__title">{item.title}</h3>
-                <p className="why-card__desc">{item.desc}</p>
-              </article>
-            ))}
+        <div className="why-grid">
+          {dict.home.whyItems.map((item) => (
+            <article key={item.title} className="why-card">
+              <h3 className="why-card__title">{item.title}</h3>
+              <p className="why-card__desc">{item.desc}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* G. Promotional Banner */}
+      {PROMO_BANNER_CONFIG.enabled ? (
+        <section className="home-section container">
+          <div className="promo-banner">
+            <div className="promo-banner__copy">
+              <p className="section-head__eyebrow">{dict.home.promoEyebrow}</p>
+              <h2 className="promo-banner__title">{dict.home.promoTitle}</h2>
+              <p className="promo-banner__desc">{dict.home.promoDesc}</p>
+            </div>
+            <Link href={promoHref} className="btn btn--primary">
+              {dict.home.promoCta}
+            </Link>
           </div>
         </section>
-      </ScrollReveal>
+      ) : null}
 
       {/* H. Direct Contact / Concierge CTA */}
-      <ScrollReveal>
-        <section className="home-section container">
-          <div className="concierge-band">
-            <div>
-              <p className="section-head__eyebrow">{dict.home.contactEyebrow}</p>
-              <h2 className="concierge-band__title">{dict.home.contactTitle}</h2>
-              <p className="concierge-band__desc">{dict.home.contactDesc}</p>
-            </div>
-            <div className="concierge-band__actions">
-              <a
-                href={STORE_CONTACT.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn--primary"
-              >
-                {dict.home.contactWhatsapp}
-              </a>
-              <Link href="/contact" className="btn">
-                {dict.home.contactPage}
-              </Link>
-            </div>
+      <section className="home-section container">
+        <div className="concierge-band">
+          <div>
+            <p className="section-head__eyebrow">{dict.home.contactEyebrow}</p>
+            <h2 className="concierge-band__title">{dict.home.contactTitle}</h2>
+            <p className="concierge-band__desc">{dict.home.contactDesc}</p>
           </div>
-        </section>
-      </ScrollReveal>
+          <div className="concierge-band__actions">
+            <a
+              href={STORE_CONTACT.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn--primary"
+            >
+              {dict.home.contactWhatsapp}
+            </a>
+            <Link href="/contact" className="btn">
+              {dict.home.contactPage}
+            </Link>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

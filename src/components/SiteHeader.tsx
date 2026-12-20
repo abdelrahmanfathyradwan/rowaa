@@ -16,7 +16,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     <header className="site-header">
       <div className="top-blessing-bar" dir="rtl">
         <span className="top-blessing-bar__ornament" aria-hidden="true" />
-        <p className="top-blessing-bar__text">صلي على حبيبك يا طيب</p>
+        <p className="top-blessing-bar__text">صلِّ على حبيبك يا طيب</p>
         <span className="top-blessing-bar__ornament" aria-hidden="true" />
       </div>
 

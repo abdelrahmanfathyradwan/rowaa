@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Alexandria } from 'next/font/google';
+import { IBM_Plex_Sans_Arabic, Reem_Kufi } from 'next/font/google';
 import { CartProvider } from '@/components/CartProvider';
 import { CartDrawer } from '@/components/CartDrawer';
 import { PwaManager } from '@/components/PwaManager';
@@ -10,17 +10,24 @@ import { getStorefrontOrigin } from '@/lib/site-url';
 import { fetchWuiltCollections } from '@/lib/wuilt-products';
 import './globals.css';
 
-const alexandria = Alexandria({
+const reemKufi = Reem_Kufi({
   subsets: ['arabic', 'latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-alexandria',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-display',
+  display: 'swap',
+});
+
+const ibmPlexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-body',
   display: 'swap',
 });
 
 const metadataBase = new URL(getStorefrontOrigin());
 
 export const viewport: Viewport = {
-  themeColor: '#0e0e0e',
+  themeColor: '#0F4C3A',
   width: 'device-width',
   initialScale: 1,
 };
@@ -33,20 +40,20 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase,
     title: {
       default: isEn
-        ? 'ROWAA | Luxury Fragrance House'
-        : 'ROWAA | رُواء — دار عطور فاخرة',
+        ? 'ROWAA | An Arabic Fragrance House'
+        : 'ROWAA | رُواء — دار عطور عربية معاصرة',
       template: isEn ? '%s | ROWAA' : '%s | ROWAA | رُواء',
     },
     description: isEn
-      ? 'Discover ROWAA curated fragrances and signature scents.'
-      : 'اكتشف عالم عطور رُواء — تجربة عطرية تُصنع بعناية.',
+      ? 'Thoughtfully crafted Arabic fragrances with lasting presence.'
+      : 'عطور تُصنع بعناية، وثبات يدوم طول اليوم.',
     icons: {
       icon: '/images/rowaa-logo.webp',
       apple: '/images/rowaa-logo.webp',
     },
     appleWebApp: {
       capable: true,
-      statusBarStyle: 'black-translucent',
+      statusBarStyle: 'default',
       title: 'ROWAA | رُواء',
     },
     openGraph: {
@@ -70,7 +77,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir={locale === 'en' ? 'ltr' : 'rtl'}
-      className={alexandria.variable}
+      className={`${reemKufi.variable} ${ibmPlexArabic.variable}`}
     >
       <body>
         <CartProvider>

@@ -11,6 +11,7 @@ interface BeforeInstallPromptEvent extends Event {
 export function PwaManager({ locale = 'ar' }: { locale?: Locale }) {
   const [installEvent, setInstallEvent] =
     useState<BeforeInstallPromptEvent | null>(null);
+  const [scrolledEnough, setScrolledEnough] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const isEn = locale === 'en';
 
@@ -26,11 +27,21 @@ export function PwaManager({ locale = 'ar' }: { locale?: Locale }) {
       setInstallEvent(e as BeforeInstallPromptEvent);
     };
 
+    const onScroll = () => {
+      if (window.scrollY > 280) {
+        setScrolledEnough(true);
+      }
+    };
+
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
-  if (!installEvent || dismissed) return null;
+  if (!installEvent || !scrolledEnough || dismissed) return null;
 
   async function handleInstall() {
     if (!installEvent) return;
@@ -42,11 +53,13 @@ export function PwaManager({ locale = 'ar' }: { locale?: Locale }) {
   }
 
   return (
-    <div className="pwa-banner" role="region" aria-label={isEn ? 'Install App' : 'تثبيت التطبيق'}>
+    <div
+      className="pwa-banner"
+      role="region"
+      aria-label={isEn ? 'Install App' : 'تثبيت التطبيق'}
+    >
       <span className="pwa-banner__text">
-        {isEn
-          ? 'Install ROWAA for faster access'
-          : 'ثبّت تطبيق رُواء لتصفح أسرع'}
+        {isEn ? 'Install ROWAA app' : 'تثبيت تطبيق رُواء'}
       </span>
       <div className="pwa-banner__actions">
         <button

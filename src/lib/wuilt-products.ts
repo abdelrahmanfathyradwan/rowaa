@@ -8,6 +8,7 @@ import type {
   StorefrontProduct,
   StorefrontVariant,
   WuiltCollection,
+  WuiltProductImage,
   WuiltProductNode,
   WuiltProductsResult,
   WuiltStoreInfo,
@@ -106,6 +107,15 @@ const STORE_COLLECTIONS_QUERY = /* GraphQL */ `
             src
             altText
           }
+          products(connection: { first: 1, offset: 0 }) {
+            nodes {
+              images {
+                id
+                src
+                altText
+              }
+            }
+          }
         }
       }
     }
@@ -124,6 +134,15 @@ const COLLECTION_BY_HANDLE_QUERY = /* GraphQL */ `
         id
         src
         altText
+      }
+      products(connection: { first: 1, offset: 0 }) {
+        nodes {
+          images {
+            id
+            src
+            altText
+          }
+        }
       }
     }
   }
@@ -213,17 +232,32 @@ type StoreProductsResponse = {
   } | null;
 };
 
+type RawCollectionNode = WuiltCollection & {
+  products?: {
+    nodes: Array<{ images?: WuiltProductImage[] }>;
+  } | null;
+};
+
 type StoreCollectionsResponse = {
   store: {
     collections?: {
-      nodes: WuiltCollection[];
+      nodes: RawCollectionNode[];
     } | null;
   } | null;
 };
 
 type CollectionByHandleResponse = {
-  storeCollectionByHandle: WuiltCollection | null;
+  storeCollectionByHandle: RawCollectionNode | null;
 };
+
+function resolveCollectionImage(col: RawCollectionNode): WuiltProductImage | null {
+  const src = col.image?.src;
+  if (src && !src.includes('default-placeholder-image')) {
+    return col.image;
+  }
+  const fallback = col.products?.nodes?.[0]?.images?.find((img) => Boolean(img?.src));
+  return fallback ?? null;
+}
 
 type ProductByHandleResponse = {
   storeProductByHandle: WuiltProductNode | null;
@@ -345,9 +379,12 @@ export const fetchWuiltCollections = unstable_cache(
     );
 
     return (data.store?.collections?.nodes ?? []).map((col) => ({
-      ...col,
+      id: col.id,
       title: col.title.trim(),
+      handle: col.handle,
       description: sanitizeProductHtml(col.description),
+      productsCount: col.productsCount,
+      image: resolveCollectionImage(col),
     }));
   },
   ['wuilt-store-collections'],
@@ -373,9 +410,12 @@ export async function fetchWuiltCollectionByHandle(
   if (!col) return null;
 
   return {
-    ...col,
+    id: col.id,
     title: col.title.trim(),
+    handle: col.handle,
     description: sanitizeProductHtml(col.description),
+    productsCount: col.productsCount,
+    image: resolveCollectionImage(col),
   };
 }
 

@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { GeometricStar } from '@/components/GeometricStar';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { getDictionary, type Locale } from '@/lib/i18n';
 import { STORE_CONTACT } from '@/lib/store-content';
@@ -16,6 +17,7 @@ export function SiteFooter({ locale, collections }: SiteFooterProps) {
 
   return (
     <footer className="site-footer">
+      <GeometricStar className="geo-star geo-star--footer" />
       <div className="container site-footer__grid">
         <div className="site-footer__brand-col">
           <div className="site-footer__brand-lockup">

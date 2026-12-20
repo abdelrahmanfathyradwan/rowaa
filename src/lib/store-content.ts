@@ -13,18 +13,61 @@ export const PROMO_BANNER_CONFIG = {
   fallbackHref: '/products',
 } as const;
 
+export const ROWAA_PHRASES = [
+  'كُنْ كالْعِطْرِ ، لا كالْقِطْرِ',
+  'عُطُورُ رُوَاء ، مِسْكُ الْخَتَامِ',
+  'نَفَحاتُ العِطرِ ، وبَرَكاتُ الأَجرِ',
+  'عُطُورُ رُوَاء ، عُنْوَانُ البَهَاء',
+  'كُنْ كَحَامِلِ المِسْكِ لا كَنَافِخِ الكِيرِ',
+  'بِفَوْحِ الطيب يَغْشَاكُمْ بَهَاءُ .. وَأَجْمَلُ مَا يُعَطَرُكُمْ (( رُوَاءُ ))',
+  'نَفَحَاتُ رُوَاءَ تُذَكِّرَنِي بِعَبِيرِ اللَّيْلِ وريْحَانِ',
+] as const;
+
+export const ROWAA_POEM: ReadonlyArray<{ first: string; second: string }> = [
+  {
+    first: 'نَسِيمُ العِطْرِ يُولَدُ مِنْ ( رُوَاءِ )',
+    second: 'كَأنَّ بِطِـيبِهَا عَـبَقُ الْمَـسَاءِ',
+  },
+  {
+    first: 'فَحَامِلُ مِسْكِهَا أَبَدَاً شَرِيفٌ',
+    second: 'ويَمْلَأُ ثَوْبَهُ لَوْنُ الْبَهَاءِ',
+  },
+  {
+    first: 'إِذا ما مَرَّ صاحِبُهُ بِقَوْمٍ',
+    second: 'تَلَفَّتَتِ الأُنُوفُ بِلا نِداءِ',
+  },
+  {
+    first: 'يَغِيبُ وَلَسْتُ أدْرِي كَيْفَ يَبْدُو',
+    second: 'وَيَبقى عِطْرُهُ ذِكْرَى اللِّقَاءِ',
+  },
+  {
+    first: 'رَوَائِــحُ زَاكِــيَــاتٌ خَالِصَاتٌ',
+    second: 'وَتَسرِي في المَدَى مِثلَ الضِّياءِ',
+  },
+  {
+    first: 'لَهُ في كُلِّ مُجْتَمَعٍ حُضورٌ',
+    second: 'يُضاهي البَدرَ في أُفُقِ السَّماءِ',
+  },
+  {
+    first: 'جَمَالٌ في جَلَالٍ في زُجَاجٍ',
+    second: 'فَيَمْتَزِجُ النَّدَى بِالْكِبْرِيَاءِ',
+  },
+  {
+    first: 'فَيا مَن يَبْتَغي عِطْرًا فَرِيدًا',
+    second: 'تَمَهَّلْ، قَد وَصَلتَ إِلى «رُواءِ»',
+  },
+];
+
 export const BRAND_STORY_DRAFT = {
   ar: {
     intro:
-      'رُواء دار عطور تهتم بتقديم تركيبات مختارة بعناية، لتجمع بين ثبات الرائحة ونقاء المكونات وتجربة الاقتناء الراقية.',
-    draftNote:
-      'ملاحظة: يمكن تحديث نص قصة العلامة التجارية من الملف المركزي store-content.ts بمجرد اعتماد النص النهائي.',
+      'بِفَوْحِ الطيب يَغْشَاكُمْ بَهَاءُ .. وَأَجْمَلُ مَا يُعَطَرُكُمْ (( رُوَاءُ ))',
+    draftNote: 'عُطُورُ رُوَاء ، مِسْكُ الْخَتَامِ',
   },
   en: {
     intro:
-      'ROWAA is a fragrance house focused on thoughtfully curated scents, balancing lasting character with refined presentation.',
-    draftNote:
-      'Note: Brand story copy is centralized in store-content.ts and ready for final approved copy.',
+      'ROWAA is an Arabic fragrance house focused on thoughtfully curated scents, balancing lasting character with refined presentation.',
+    draftNote: 'ROWAA — An Arabic Fragrance House',
   },
 } as const;
 

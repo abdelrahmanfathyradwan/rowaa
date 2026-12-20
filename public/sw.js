@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rowaa-static-v1';
+const CACHE_NAME = 'rowaa-static-v2';
 const OFFLINE_URL = '/offline.html';
 
 self.addEventListener('install', (event) => {
@@ -24,8 +24,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache API routes (cart, session, search, locale, health)
+  // Never cache local dev server chunks or API routes
+  const isLocalhost =
+    url.hostname === 'localhost' || url.hostname === '127.0.0.1';
   if (url.pathname.startsWith('/api/')) return;
+  if (isLocalhost && url.pathname.startsWith('/_next/')) return;
 
   // Navigation requests: network-first with offline fallback
   if (request.mode === 'navigate') {
@@ -38,7 +41,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static Next.js assets & brand images: cache-first
+  // Static production assets & brand images: cache-first
   if (
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/images/')
