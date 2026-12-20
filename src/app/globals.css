@@ -10,6 +10,8 @@
   --text: #1F2A26;
   --text-muted: #6B6B5E;
   --footer-text: #C9D6CD;
+  --font-display: var(--font-ibm-plex-arabic);
+  --font-body: var(--font-ibm-plex-arabic);
   --danger: #A63A32;
   --danger-bg: #FBF0EE;
   --success: #0F4C3A;
@@ -52,7 +54,7 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-display), 'Reem Kufi', sans-serif;
+  font-family: var(--font-display), 'IBM Plex Sans Arabic', sans-serif;
   color: var(--primary-deep);
   margin-top: 0;
 }
@@ -163,7 +165,7 @@ img {
 }
 
 .brand-mark__en {
-  font-family: var(--font-display), 'Reem Kufi', sans-serif;
+  font-family: var(--font-display), 'IBM Plex Sans Arabic', sans-serif;
   letter-spacing: 0.14em;
   font-size: 15px;
   color: var(--primary-deep);
@@ -174,7 +176,7 @@ img {
 }
 
 .brand-mark__ar {
-  font-family: var(--font-display), 'Reem Kufi', sans-serif;
+  font-family: var(--font-display), 'IBM Plex Sans Arabic', sans-serif;
   color: var(--primary);
   font-size: 17px;
 }
@@ -379,8 +381,8 @@ img {
 
 .editorial-hero__visual {
   position: relative;
-  aspect-ratio: 4 / 4.4;
-  max-height: 500px;
+  aspect-ratio: 1 / 1;
+  max-width: 360px;
   width: 100%;
   margin-inline: auto;
   background: var(--sand);
@@ -391,6 +393,7 @@ img {
 
 .editorial-hero__img {
   object-fit: cover;
+  object-position: center;
 }
 
 /* Hero Carousel */
@@ -535,7 +538,7 @@ img {
 
 .category-card__media {
   position: relative;
-  aspect-ratio: 4 / 4.4;
+  aspect-ratio: 1 / 1;
   background: var(--sand);
   border: 1px solid var(--gold-soft);
   border-radius: 60px 60px 8px 8px;
@@ -549,6 +552,7 @@ img {
 
 .category-card__img {
   object-fit: cover;
+  object-position: center;
 }
 
 .category-card__meta {
@@ -594,7 +598,7 @@ img {
 .product-card__media {
   position: relative;
   aspect-ratio: 1 / 1;
-  background: var(--sand);
+  background: var(--surface);
   overflow: hidden;
 }
 
@@ -602,6 +606,7 @@ img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
 }
 
 .product-card__placeholder {
@@ -611,7 +616,7 @@ img {
   place-items: center;
   background: var(--sand);
   color: var(--primary-deep);
-  font-family: var(--font-display), 'Reem Kufi', sans-serif;
+  font-family: var(--font-display), 'IBM Plex Sans Arabic', sans-serif;
   font-size: 16px;
   letter-spacing: 0.12em;
   padding: 16px;
@@ -646,7 +651,7 @@ img {
 
 .product-card__title {
   margin: 0;
-  font-family: var(--font-display), 'Reem Kufi', sans-serif;
+  font-family: var(--font-display), 'IBM Plex Sans Arabic', sans-serif;
   font-size: 17px;
   font-weight: 600;
   line-height: 1.4;
@@ -936,7 +941,10 @@ img {
 
 .collection-banner__media {
   position: relative;
-  aspect-ratio: 4 / 4.4;
+  aspect-ratio: 1 / 1;
+  max-width: 240px;
+  width: 100%;
+  margin-inline: auto;
   background: var(--sand);
   border: 1px solid var(--gold-soft);
   border-radius: 60px 60px 8px 8px;
@@ -1022,8 +1030,10 @@ img {
 .gallery__main {
   position: relative;
   aspect-ratio: 1 / 1;
-  max-height: 440px;
-  background: var(--sand);
+  max-width: 420px;
+  width: 100%;
+  margin-inline: auto;
+  background: var(--surface);
   border: 1px solid var(--gold-soft);
   border-radius: var(--radius-card);
   overflow: hidden;
@@ -1033,6 +1043,7 @@ img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
 }
 
 .gallery__thumbs {
@@ -1437,7 +1448,7 @@ img {
 }
 
 .cart-item__title {
-  font-family: var(--font-display), 'Reem Kufi', sans-serif;
+  font-family: var(--font-display), 'IBM Plex Sans Arabic', sans-serif;
   font-size: 15px;
   font-weight: 600;
   color: var(--primary-deep);
@@ -1576,7 +1587,7 @@ img {
 }
 
 .search-modal__title {
-  font-family: var(--font-display), 'Reem Kufi', sans-serif;
+  font-family: var(--font-display), 'IBM Plex Sans Arabic', sans-serif;
   font-size: 18px;
   font-weight: 600;
   color: var(--primary-deep);
@@ -1651,7 +1662,7 @@ img {
 }
 
 .search-result-item__title {
-  font-family: var(--font-display), 'Reem Kufi', sans-serif;
+  font-family: var(--font-display), 'IBM Plex Sans Arabic', sans-serif;
   font-size: 15px;
   font-weight: 600;
   color: var(--primary-deep);
@@ -1794,7 +1805,7 @@ img {
 
 .site-footer__brand {
   margin: 0;
-  font-family: var(--font-display), 'Reem Kufi', sans-serif;
+  font-family: var(--font-display), 'IBM Plex Sans Arabic', sans-serif;
   font-size: 17px;
   color: #FFFFFF;
 }
@@ -1940,12 +1951,31 @@ img {
     gap: 4px;
   }
 
+  .editorial-hero__visual {
+    aspect-ratio: 1 / 1;
+    max-width: 270px;
+  }
+
+  .category-card__media {
+    aspect-ratio: 1 / 1;
+    border-radius: 44px 44px 8px 8px;
+  }
+
+  .product-card__media {
+    aspect-ratio: 1 / 1;
+  }
+
+  .collection-banner__media {
+    max-width: 180px;
+  }
+
   .category-card__title {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .gallery__main {
-    max-height: 360px;
+    aspect-ratio: 1 / 1;
+    max-width: 300px;
   }
 
   .cart-summary__secondary {
@@ -2101,7 +2131,7 @@ img {
   display: grid;
   grid-template-columns: 1fr;
   gap: 4px;
-  font-family: var(--font-display), 'Reem Kufi', sans-serif;
+  font-family: var(--font-display), 'IBM Plex Sans Arabic', sans-serif;
   font-size: 17px;
   color: var(--primary-deep);
   line-height: 1.75;

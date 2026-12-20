@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { IBM_Plex_Sans_Arabic, Reem_Kufi } from 'next/font/google';
+import { IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { CartProvider } from '@/components/CartProvider';
 import { CartDrawer } from '@/components/CartDrawer';
 import { PwaManager } from '@/components/PwaManager';
@@ -10,17 +10,10 @@ import { getStorefrontOrigin } from '@/lib/site-url';
 import { fetchWuiltCollections } from '@/lib/wuilt-products';
 import './globals.css';
 
-const reemKufi = Reem_Kufi({
-  subsets: ['arabic', 'latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-display',
-  display: 'swap',
-});
-
 const ibmPlexArabic = IBM_Plex_Sans_Arabic({
   subsets: ['arabic', 'latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-body',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-ibm-plex-arabic',
   display: 'swap',
 });
 
@@ -77,7 +70,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir={locale === 'en' ? 'ltr' : 'rtl'}
-      className={`${reemKufi.variable} ${ibmPlexArabic.variable}`}
+      className={ibmPlexArabic.variable}
     >
       <body>
         <CartProvider>

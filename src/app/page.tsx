@@ -47,25 +47,15 @@ export default async function HomePage() {
     .sort((a, b) => Date.parse(b.createdAt!) - Date.parse(a.createdAt!))
     .slice(0, 8);
 
-  const heroSlides: HeroSlide[] = [
-    ...activeCollections
-      .filter((c) => Boolean(c.image?.src))
-      .slice(0, 4)
-      .map((c) => ({
-        id: c.id,
-        src: c.image!.src,
-        alt: c.image!.altText || c.title,
-        label: c.title,
-        href: `/collections/${encodeURIComponent(c.handle)}`,
-      })),
-    ...featuredProducts.slice(0, 2).map((p) => ({
-      id: p.id,
-      src: p.images[0].src,
-      alt: p.images[0].altText || p.title,
-      label: p.title,
-      href: `/products/${encodeURIComponent(p.handle)}`,
-    })),
-  ];
+  const heroSlides: HeroSlide[] = activeCollections
+    .filter((c) => Boolean(c.image?.src))
+    .map((c) => ({
+      id: c.id,
+      src: c.image!.src,
+      alt: c.image!.altText || c.title,
+      label: c.title,
+      href: `/collections/${encodeURIComponent(c.handle)}`,
+    }));
 
   const promoCollection = collections.find(
     (c) => c.handle === 'العروض-والخصومات'
